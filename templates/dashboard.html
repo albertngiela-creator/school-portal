@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Student Portal</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f8f9fa; }
+        .navbar-custom { background-color: #2c3e50; }
+        .navbar-custom .navbar-brand, .navbar-custom .nav-link { color: white; }
+        .card { border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border: none; margin-bottom: 24px; }
+        .table thead th { background-color: #2c3e50; color: white; border: none; }
+        .grade-badge { font-size: 1.1rem; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container">
+            <a class="navbar-brand" href="#">🎓 Student Portal</a>
+            <div class="d-flex align-items-center">
+                <span class="navbar-text me-3 text-white">Logged in as: <strong>{{ session['username'] }}</strong> ({{ role|capitalize }})</span>
+                <a href="/logout" class="btn btn-danger btn-sm">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        
+        {% if role == 'teacher' %}
+            <!-- ============================== -->
+            <!-- TEACHER VIEW                   -->
+            <!-- ============================== -->
+            <div class="row">
+                <!-- Mark Entry Form -->
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-header bg-white pt-3 pb-2">
+                            <h4 class="mb-0">📝 Enter KCSE Marks (Draft)</h4>
+                        </div>
+                        <div class="card-body">
+                            <form action="/save_kcse_result" method="POST">
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold">Select Class</label>
+                                        <select name="class_id" class="form-select" required>
+                                            {% for c in classes %}
+                                                <option value="{{ c['id'] }}">{{ c['class_name'] }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold">Select Student</label>
+                                        <select name="student" class="form-select" required>
+                                            {% for s in students %}
+                                                <option value="{{ s['username'] }}">{{ s['username'] }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="row mb-3">
+                                    <div class="col-md-2 col-4">
+                                        <label class="form-label">English</label>
+                                        <input type="number" name="english" class="form-control" min="0" max="100" required>
+                                    </div>
+                                    <div class="col-md-2 col-4">
+                                        <label class="form-label">Kiswahili</label>
+                                        <input type="number" name="kiswahili" class="form-control" min="0" max="100" required>
+                                    </div>
+                                    <div class="col-md-2 col-4">
+                                        <label class="form-label">Maths</label>
+                                        <input type="number" name="maths" class="form-control" min="0" max="100" required>
+                                    </div>
+                                    <div class="col-md-2 col-4">
+                                        <label class="form-label">CRE</label>
+                                        <input type="number" name="cre" class="form-control" min="0" max="100" required>
+                                    </div>
+                                    <div class="col-md-2 col-4">
+                                        <label class="form-label">SST</label>
+                                        <input type="number" name="sst" class="form-control" min="0" max="100" required>
+                                    </div>
+                                    <div class="col-md-2 col-4">
+                                        <label class="form-label">Biology</label>
+                                        <input type="number" name="biology" class="form-control" min="0" max="100" required>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-success px-4">Save Marks</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Publish & Download Controls -->
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-body d-flex justify-content-between align-items-center">
+                            <div>
+                                <h5 class="mb-0">Publish Results to Students</h5>
+                                <small class="text-muted">Students cannot see marks until published.</small>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <form action="/publish_class" method="POST" class="d-flex gap-2">
+                                    <select name="class_id" class="form-select" required>
+                                        {% for c in classes %}
+                                            <option value="{{ c['id'] }}">{{ c['class_name'] }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <button type="submit" class="btn btn-warning">Publish</button>
+                                </form>
+                                <a href="/download_class_results/1" class="btn btn-primary">Download CSV</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Class Analysis & Ranking Table -->
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-header bg-white pt-3 pb-2">
+                            <h4 class="mb-0">📊 Class Analysis & Ranking</h4>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover table-striped mb-0 text-center">
+                                    <thead>
+                                        <tr>
+                                            <th>Rank</th><th>Student</th><th>Eng</th><th>Kis</th><th>Mat</th><th>CRE</th><th>SST</th><th>Bio</th><th>Total</th><th>Mean</th><th>Grade</th><th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for row in results|sort(attribute='total_score', reverse=true) %}
+                                        <tr>
+                                            <td><span class="badge bg-secondary">{{ loop.index }}</span></td>
+                                            <td class="fw-bold">{{ row['student_username'] }}</td>
+                                            <td>{{ row['english'] }}</td>
+                                            <td>{{ row['kiswahili'] }}</td>
+                                            <td>{{ row['maths'] }}</td>
+                                            <td>{{ row['cre'] }}</td>
+                                            <td>{{ row['sst'] }}</td>
+                                            <td>{{ row['biology'] }}</td>
+                                            <td class="fw-bold text-primary">{{ row['total_score'] }}</td>
+                                            <td>{{ row['mean_score'] }}</td>
+                                            <td>
+                                                {% if row['grade'] in ['A', 'A-'] %}
+                                                    <span class="badge bg-success grade-badge">{{ row['grade'] }}</span>
+                                                {% elif row['grade'] in ['B+', 'B', 'B-'] %}
+                                                    <span class="badge bg-info text-dark grade-badge">{{ row['grade'] }}</span>
+                                                {% elif row['grade'] in ['C+', 'C', 'C-'] %}
+                                                    <span class="badge bg-warning text-dark grade-badge">{{ row['grade'] }}</span>
+                                                {% else %}
+                                                    <span class="badge bg-danger grade-badge">{{ row['grade'] }}</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                {% if row['status'] == 'published' %}
+                                                    <span class="badge bg-success">Published</span>
+                                                {% else %}
+                                                    <span class="badge bg-secondary">Draft</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        {% elif role == 'student' %}
+            <!-- ============================== -->
+            <!-- STUDENT VIEW                   -->
+            <!-- ============================== -->
+            <div class="row justify-content-center">
+                <div class="col-md-8">
+                    <div class="card">
+                        <div class="card-header bg-primary text-white text-center py-3">
+                            <h3 class="mb-0">Official KCSE Result Slip</h3>
+                        </div>
+                        <div class="card-body">
+                            {% if result %}
+                                <div class="text-center mb-4">
+                                    <h5 class="text-muted">Student Name: <strong>{{ session['username']|upper }}</strong></h5>
+                                    <p class="text-muted mb-0">Status: <span class="badge bg-success">Published</span></p>
+                                </div>
+                                <table class="table table-bordered text-center align-middle">
+                                    <thead class="table-dark">
+                                        <tr><th>Subject</th><th>Score</th></tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr><td>English</td><td>{{ result['english'] }}</td></tr>
+                                        <tr><td>Kiswahili</td><td>{{ result['kiswahili'] }}</td></tr>
+                                        <tr><td>Mathematics</td><td>{{ result['maths'] }}</td></tr>
+                                        <tr><td>CRE</td><td>{{ result['cre'] }}</td></tr>
+                                        <tr><td>SST</td><td>{{ result['sst'] }}</td></tr>
+                                        <tr><td>Biology</td><td>{{ result['biology'] }}</td></tr>
+                                    </tbody>
+                                    <tfoot class="table-group-divider bg-light">
+                                        <tr style="background-color: #e9ecef;">
+                                            <td class="fw-bold text-start ps-4">Total Score</td>
+                                            <td class="fw-bold fs-5">{{ result['total_score'] }}</td>
+                                        </tr>
+                                        <tr style="background-color: #e9ecef;">
+                                            <td class="fw-bold text-start ps-4">Mean Score</td>
+                                            <td class="fw-bold fs-5">{{ result['mean_score'] }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="fw-bold text-start ps-4">Final Grade</td>
+                                            <td>
+                                                <span class="badge fs-4 
+                                                    {% if result['grade'] in ['A', 'A-'] %}bg-success
+                                                    {% elif result['grade'] in ['B+', 'B', 'B-'] %}bg-info text-dark
+                                                    {% elif result['grade'] in ['C+', 'C', 'C-'] %}bg-warning text-dark
+                                                    {% else %}bg-danger{% endif %}">
+                                                    {{ result['grade'] }} ({{ result['points'] }} Points)
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            {% else %}
+                                <div class="alert alert-warning text-center" role="alert">
+                                    Your results have not been published yet. Please check back later.
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Bootstrap JS (Optional, for dropdowns/modals if you add them later) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

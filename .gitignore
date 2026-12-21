@@ -1,0 +1,5 @@
+school.db
+__pycache__/
+*.pyc
+*.class
+desktop.ini
