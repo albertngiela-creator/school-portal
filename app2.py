@@ -1,11 +1,11 @@
-from flask import Flask, render_template, request, redirect, url_for, session, flash, send_file
+  from flask import Flask, render_template, request, redirect, url_for, session, flash, send_file
 import sqlite3
 from werkzeug.security import generate_password_hash, check_password_hash
 import csv
 import io
-
+import os
 app = Flask(__name__)
-app.secret_key = 'super_secret_key_for_student_portal'
+app.secret_key = os.environ.get("SECRET_KEY", "dev-only-change-me")
 
 def get_db_connection():
     conn = sqlite3.connect('school.db')
@@ -14,7 +14,7 @@ def get_db_connection():
 
 # --- KCSE GRADING FUNCTION ---
 def get_kcse_grade(score):
-    if score >= 80: return "A", 12
+    if score >= 90: return "A", 12
     elif score >= 75: return "A-", 11
     elif score >= 70: return "B+", 10
     elif score >= 65: return "B", 9
@@ -25,7 +25,8 @@ def get_kcse_grade(score):
     elif score >= 40: return "D+", 4
     elif score >= 35: return "D", 3
     elif score >= 30: return "D-", 2
-    else: return "E", 1
+    elif score >= 00: return "E", 1
+    else: return "Error",
 
 def init_db():
     conn = get_db_connection()
@@ -65,7 +66,7 @@ def login():
         conn = get_db_connection()
         user = conn.execute("SELECT * FROM users WHERE username = ?", (username,)).fetchone()
         conn.close()
-
+ 
         if user and check_password_hash(user['password'], password):
             session['user_id'] = user['id']
             session['username'] = user['username']
