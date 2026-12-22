@@ -15,7 +15,7 @@ A full-stack school management portal built with Flask and SQLite.
 - HTML / CSS / Jinja Templates
 - Git & GitHub
 
-## How to Run
+## How to Run`
 1. Clone this repository
 2. Install Flask: `pip install flask`
 3. Run: `python app2.py`
